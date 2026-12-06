@@ -6,11 +6,21 @@ import ContactsCard from "../components/ContactsCard";
 import TimeZone from "../components/TimeZoneCard";
 import AboutMe from "../components/AboutMe";
 import Now from "../components/Now";
-import ContentPlaceholder from "../components/ContentPlaceholder";
+import WeatherCard from "../components/WeatherCard";
 import profileData from "@/data/profile.json";
+import { getWeatherForProfile } from "@/lib/weather";
 // import Globe from "../components/Globe";
 
-export default function Home() {
+export async function getServerSideProps() {
+  const weather = await getWeatherForProfile(
+    profileData,
+    process.env.OPENWEATHER_API_KEY
+  );
+
+  return { props: { weather } };
+}
+
+export default function Home({ weather }) {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       return;
@@ -76,6 +86,7 @@ export default function Home() {
         <ContactsCard contacts={profileData.contacts} />
         <TimeZone timeZone={profileData.timeZone} />
         <Now nowInfo={profileData.now} />
+
         <Card
           colorText="text-neutral-100"
           colSpan="md:col-span-1"
@@ -91,11 +102,9 @@ export default function Home() {
             </p>
           </div>
         </Card>
-        <ContentPlaceholder
-          title={profileData.sections.comingSoon.title}
-          message={profileData.sections.comingSoon.message}
-          cta={profileData.sections.comingSoon.cta}
-        />
+
+        <WeatherCard weather={weather} />
+
         <Card colSpan="md:col-span-1" rowSpan="md:row-span-1">
           <div className="relative min-h-[44px] overflow-hidden">
             <footer className="absolute inset-0 text-xs opacity-100 translate-y-0 transition-all duration-300 ease-out group-hover:-translate-y-3 group-hover:opacity-0 group-focus-within:-translate-y-3 group-focus-within:opacity-0">
@@ -109,11 +118,20 @@ export default function Home() {
               </a>{" "}
               by {profileData.site.footer.author}.
             </footer>
+
             <footer
               id="original-designer"
               className="absolute inset-0 text-xs opacity-0 translate-y-3 transition-all duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
             >
-              © 2024 · Originally Crafted with ♥️ using Astro by Gianmarco · See <a href="https://github.com/Ladvace/astro-bento-portfolio" target="_blank" rel="noreferrer" className="font-bold font-italic text-red-500">here</a>
+              © 2024 · Originally Crafted with ♥️ using Astro by Gianmarco · See{" "}
+              <a
+                href="https://github.com/Ladvace/astro-bento-portfolio"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold font-italic text-red-500"
+              >
+                here
+              </a>
             </footer>
           </div>
         </Card>
